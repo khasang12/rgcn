@@ -46,6 +46,7 @@ rgcn/
 
 ### 1. **Relational Message Passing**
 Traditional GCNs use a single weight matrix for all edges. R-GCNs use relation-specific transformations:
+
 $$
 h_i^{(l+1)} = \sigma\left( \sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_i^r} \frac{1}{c_{i,r}} W_r^{(l)} h_j^{(l)} + W_0^{(l)} h_i^{(l)} \right)
 $$
