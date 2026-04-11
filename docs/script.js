@@ -459,7 +459,29 @@ window.onload = () => {
 
     window.addEventListener('resize', handleResize);
 
-    // Initialize KaTeX rendering for math formulas
+    // Initialize Mermaid diagrams first
+    if (typeof mermaid !== 'undefined') {
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'default',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+        mermaid.init(undefined, '.mermaid-diagram');
+        
+        // Add click to zoom listener for diagrams
+        document.querySelectorAll('.mermaid-diagram').forEach(diagram => {
+            diagram.onclick = function() {
+                openDiagramModal(this.innerHTML);
+            };
+        });
+    }
+
+    // Initialize KaTeX rendering for math formulas, including inside mermaid htmlLabels
     if (typeof renderMathInElement !== 'undefined') {
         renderMathInElement(document.body, {
             delimiters: [
@@ -471,21 +493,6 @@ window.onload = () => {
             throwOnError: false
         });
     }
-
-    // Initialize Mermaid diagrams
-    if (typeof mermaid !== 'undefined') {
-        mermaid.initialize({
-            startOnLoad: true,
-            theme: 'default',
-            securityLevel: 'loose',
-            flowchart: {
-                useMaxWidth: true,
-                htmlLabels: true,
-                curve: 'basis'
-            }
-        });
-        mermaid.init(undefined, '.mermaid-diagram');
-    }
 };
 
 // Modal functions for code expansion
@@ -495,7 +502,13 @@ function openModal(title, code) {
     const modalCode = document.getElementById('modal-code');
 
     modalTitle.textContent = title;
+    modalCode.className = 'language-python'; // Ensure it has the class
     modalCode.textContent = code;
+    
+    if (window.Prism) {
+        Prism.highlightElement(modalCode);
+    }
+    
     modal.style.display = 'block';
     document.body.style.overflow = 'hidden';
 }
@@ -506,11 +519,29 @@ function closeModal() {
     document.body.style.overflow = 'auto';
 }
 
+function openDiagramModal(svgContent) {
+    const modal = document.getElementById('diagram-modal');
+    document.getElementById('diagram-modal-body').innerHTML = svgContent;
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDiagramModal() {
+    const modal = document.getElementById('diagram-modal');
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
 // Close modal when clicking outside
 window.onclick = function(event) {
-    const modal = document.getElementById('code-modal');
-    if (event.target === modal) {
+    const codeModal = document.getElementById('code-modal');
+    const diagramModal = document.getElementById('diagram-modal');
+    
+    if (event.target === codeModal) {
         closeModal();
+    }
+    if (event.target === diagramModal) {
+        closeDiagramModal();
     }
 }
 
@@ -540,14 +571,27 @@ class RGCNConv(MessagePassing):
 
     def forward(self, x, edge_index, edge_type):
         # Compute relation matrices Wr = sum(a * V)
+        # att: [num_relations, num_bases]
+        # basis.view(...): [num_bases, in_channels * out_channels]
         w = torch.matmul(self.att, self.basis.view(self.num_bases, -1))
+        # w: [num_relations, in_channels, out_channels]
         w = w.view(self.num_relations, self.in_channels, self.out_channels)
+        
+        # Start message passing
+        # x: [num_nodes, in_channels]
         out = self.propagate(edge_index, x=x, edge_type=edge_type, w=w)
+        # Root Self-Loop: x: [num_nodes, in_channels], root: [in_channels, out_channels]
+        # out: [num_nodes, out_channels]
         out = out + torch.matmul(x, self.root)
         return out
 
     def message(self, x_j, edge_type, w):
+        # Select specific weight matrix for each edge type
+        # w: [num_relations, in_channels, out_channels]
+        # w_j: [num_edges, in_channels, out_channels]
         w_j = w[edge_type]
+        # x_j: [num_edges, in_channels] -> unsqueeze(1): [num_edges, 1, in_channels]
+        # bmm result: [num_edges, 1, out_channels] -> squeeze(1): [num_edges, out_channels]
         return torch.bmm(x_j.unsqueeze(1), w_j).squeeze(1)
 
 # Block-Diagonal Decomposition Version
@@ -562,6 +606,7 @@ class RGCNConvBlockDiagonal(MessagePassing):
         self.block_size = in_channels // num_blocks
 
         # Block-diagonal weights: each relation has num_blocks small matrices
+        # blocks: [num_relations, num_blocks, block_size, block_size]
         self.blocks = torch.nn.Parameter(
             torch.Tensor(num_relations, num_blocks, self.block_size, self.block_size))
         self.root = torch.nn.Parameter(
@@ -569,17 +614,24 @@ class RGCNConvBlockDiagonal(MessagePassing):
 
     def forward(self, x, edge_index, edge_type):
         # Build block-diagonal matrices for each relation
-        w = torch.zeros(self.num_relations, self.in_channels, self.out_channels)
+        # w: [num_relations, in_channels, out_channels]
+        w = torch.zeros(self.num_relations, self.in_channels, self.out_channels, device=x.device)
         for r in range(self.num_relations):
             for b in range(self.num_blocks):
                 start_row = b * self.block_size
                 start_col = b * self.block_size
                 w[r, start_row:start_row+self.block_size, start_col:start_col+self.block_size] = self.blocks[r, b]
+                
+        # x: [num_nodes, in_channels]
+        # out: [num_nodes, out_channels]
         out = self.propagate(edge_index, x=x, edge_type=edge_type, w=w)
         out = out + torch.matmul(x, self.root)
         return out
 
     def message(self, x_j, edge_type, w):
+        # w_j: [num_edges, in_channels, out_channels]
+        # x_j: [num_edges, in_channels]
+        # result: [num_edges, out_channels]
         w_j = w[edge_type]
         return torch.bmm(x_j.unsqueeze(1), w_j).squeeze(1)`;
 

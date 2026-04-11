@@ -291,11 +291,48 @@ h1, h2, h3, h4, .serif {
     border: 1px solid #e2e8f0;
     overflow-x: auto;
     margin: 1.5rem 0;
+    cursor: zoom-in;
+    transition: box-shadow 0.2s;
+}
+
+.mermaid-diagram:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .mermaid-diagram svg {
     max-width: 100%;
     height: auto;
+}
+
+/* Diagram Zoom Modal */
+.zoom-modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    overflow: auto;
+    cursor: zoom-out;
+}
+
+.zoom-modal-content {
+    margin: 3% auto;
+    background-color: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    width: 95%;
+    max-width: 1600px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    cursor: default;
+}
+
+.zoom-modal-body svg {
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
 }
 
 .task-card {

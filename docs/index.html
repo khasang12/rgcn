@@ -9,6 +9,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
@@ -115,10 +118,10 @@
             </p>
 
             <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden flex flex-col md:flex-row">
-                <div class="p-8 md:w-1/3 bg-stone-50 border-r border-stone-100 flex flex-col justify-center">
+                <div class="p-8 md:w-1/2 bg-stone-50 border-r border-stone-100 flex flex-col justify-center">
                     <h3 class="font-serif text-xl font-semibold mb-4 text-stone-800">The Update Rule</h3>
                     <div class="katex-equation mb-6">
-                        \[h_i^{(l+1)} = \sigma\left( \sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_i^r} W_r^{(l)} h_j^{(l)} + W_0^{(l)} h_i^{(l)} \right)\]
+                        \[h_i^{(l+1)} = \sigma\left( \sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_i^r} \frac{1}{c_{i,r}} W_r^{(l)} h_j^{(l)} + W_0^{(l)} h_i^{(l)} \right)\]
                     </div>
                     <p class="text-sm text-stone-600 mb-6">Filter the messages flowing into Node A by selecting a relation type below:</p>
 
@@ -133,6 +136,7 @@
                         <h4 class="font-semibold text-stone-800 mb-2 text-sm">Mathematical Details</h4>
                         <ul class="text-xs text-stone-600 space-y-1">
                             <li>• \(\mathcal{N}_i^r\): Neighbors of node \(i\) under relation \(r\)</li>
+                            <li>• \(c_{i,r}\): Normalization constant (e.g., \(|\mathcal{N}_i^r|\))</li>
                             <li>• \(W_r\): Relation-specific weight matrix</li>
                             <li>• \(W_0\): Self-connection weight matrix</li>
                             <li>• \(\sigma\): Non-linear activation (ReLU)</li>
@@ -140,7 +144,7 @@
                     </div>
                 </div>
 
-                <div class="relative p-8 md:w-2/3 min-h-[400px] flex items-center justify-center bg-[#faf9f6]" id="network-container">
+                <div class="relative p-8 md:w-1/2 min-h-[400px] flex items-center justify-center bg-[#faf9f6]" id="network-container">
                     <div class="node-circle bg-stone-800 ring-4 ring-white z-20" style="left: 50%; top: 50%; transform: translate(-50%, -50%);" id="node-a">A</div>
                 </div>
             </div>
@@ -280,9 +284,10 @@
                         <div>
                             <h4 class="font-semibold text-stone-800 text-sm mb-2">Datasets & Results</h4>
                             <ul class="text-xs text-stone-600 space-y-1">
-                                <li>• <strong>AIFB</strong>: 97.2% accuracy (vs 91.9% baseline)</li>
-                                <li>• <strong>MUTAG</strong>: 73.2% accuracy (vs 67.9% baseline)</li>
-                                <li>• <strong>BGS</strong>: 90.4% accuracy (vs 83.0% baseline)</li>
+                                <li>• <strong>AIFB</strong>: 95.83% accuracy (vs 88.88% baseline)</li>
+                                <li>• <strong>AM</strong>: 89.29% accuracy (vs 88.33% baseline)</li>
+                                <li>• <strong>BGS</strong>: 83.10% accuracy (vs 87.24% baseline)</li>
+                                <li>• <strong>MUTAG</strong>: 73.23% accuracy (vs 80.88% baseline)</li>
                             </ul>
                         </div>
                     </div>
@@ -391,9 +396,9 @@
             <div class="mb-10">
                 <h3 class="text-xl font-semibold text-stone-800 mb-4">R-GCN Architecture Overview</h3>
                 <div class="mermaid-diagram mermaid">
-                    flowchart TD
+                    flowchart LR
                         subgraph Input["Knowledge Graph"]
-                            KG["Multi-relational triples (h, r, t)"]
+                            KG["Multi-relational triples $(h, r, t)$"]
                         end
 
                         subgraph Encoder["R‑GCN Encoder"]
@@ -405,11 +410,11 @@
 
                         KG --> Encoder
 
-                        Encoder --> Embeddings["Entity Embeddings"]
+                        Encoder --> Embeddings["Entity Embeddings $\mathbf{e}_i$"]
 
                         subgraph Decoder["Link Prediction Decoder"]
                             D1["DistMult / ComplEx"]
-                            D2["Score function f(h, r, t)"]
+                            D2["Score function $f(h, r, t)$"]
                             D1 --> D2
                         end
 
@@ -426,11 +431,79 @@
                         NodeClassifier --> Classes["Node class probabilities"]
 
                         Scores --> Eval1["MRR / Hits@K"]
-                        Classes --> Eval2["Accuracy / F1"]
+                        Classes --> Eval2["Accuracy / $F_1$"]
+
+                        linkStyle 0 stroke:#64748b,stroke-width:2px;
+                        linkStyle 1 stroke:#3b82f6,stroke-width:3px;
+                        linkStyle 2 stroke:#8b5cf6,stroke-width:3px;
+                        linkStyle 3 stroke:#64748b,stroke-width:2px;
+                        linkStyle 4 stroke:#64748b,stroke-width:2px;
+                        linkStyle 5 stroke:#10b981,stroke-width:2px;
+                        linkStyle 6 stroke:#f43f5e,stroke-width:2px;
+                        linkStyle 7 stroke:#10b981,stroke-width:2px;
+                        linkStyle 8 stroke:#f43f5e,stroke-width:2px;
+                        linkStyle 9 stroke:#10b981,stroke-width:2px;
+                        linkStyle 10 stroke:#f43f5e,stroke-width:2px;
                 </div>
                 <p class="text-sm text-stone-500 mt-4 text-center">
                     The encoder-decoder framework for link prediction (left) and the node classification pipeline (right).
                     Both tasks share the same R‑GCN encoder but differ in the downstream head.
+                </p>
+            </div>
+
+            <div class="mb-10">
+                <h3 class="text-xl font-semibold text-stone-800 mb-4">R-GCN Dimension Transformation Pipeline</h3>
+                <div class="mermaid-diagram mermaid">
+                    flowchart LR
+                        subgraph Data Input
+                            X["Node Features $\mathbf{X} \in \mathbb{R}^{N \times D_{\text{in}}}$"]
+                            E["Edge Index $\in \mathbb{R}^{2 \times E}$"]
+                            T["Edge Types $r \in \mathbb{R}^{E}$"]
+                        end
+
+                        subgraph Message Passing [RGCN Layer Forward Pass]
+                            Weights["Compute $\mathbf{W}_r \in \mathbb{R}^{D_{\text{in}} \times D_{\text{out}}}$"]
+                            GatherX["Gather Neighbors $\mathbf{x}_j \in \mathbb{R}^{D_{\text{in}}}$"]
+                            GatherW["Select Weights $\mathbf{w}_r$ for each edge"]
+                            Msg["Compute Messages $\mathbf{x}_j \mathbf{w}_r \in \mathbb{R}^{D_{\text{out}}}$"]
+                            Aggr["Aggregate $\sum \mathbf{x}_j \mathbf{w}_r$"]
+                            Root["Self-Loop $\mathbf{x}_i \mathbf{W}_0$"]
+                            Upd["Update $\mathbf{h}_i^{(l+1)} = \sigma(\text{Aggr} + \text{Root})$"]
+                            
+                            X --> Root
+                            X --> GatherX
+                            E --> GatherX
+                            E --> Aggr
+                            T --> GatherW
+                            Weights --> GatherW
+                            GatherX --> Msg
+                            GatherW --> Msg
+                            Msg --> Aggr
+                            Aggr --> Upd
+                            Root --> Upd
+                        end
+                        
+                        subgraph Output
+                            Out["$\mathbf{H}^{(l+1)} \in \mathbb{R}^{N \times D_{\text{out}}}$"]
+                        end
+                        
+                        Upd --> Out
+
+                        linkStyle 0 stroke:#3b82f6,stroke-width:2px;
+                        linkStyle 1 stroke:#3b82f6,stroke-width:2px;
+                        linkStyle 2 stroke:#f59e0b,stroke-width:2px;
+                        linkStyle 3 stroke:#f59e0b,stroke-width:2px;
+                        linkStyle 4 stroke:#8b5cf6,stroke-width:2px;
+                        linkStyle 5 stroke:#10b981,stroke-width:2px;
+                        linkStyle 6 stroke:#3b82f6,stroke-width:2px;
+                        linkStyle 7 stroke:#10b981,stroke-width:2px;
+                        linkStyle 8 stroke:#ec4899,stroke-width:2px;
+                        linkStyle 9 stroke:#ec4899,stroke-width:2px;
+                        linkStyle 10 stroke:#3b82f6,stroke-width:2px;
+                        linkStyle 11 stroke:#6366f1,stroke-width:3px;
+                </div>
+                <p class="text-sm text-stone-500 mt-4 text-center">
+                    Detailed tensor shapes for an R-GCN forward pass. Understanding this is critical to avoid out-of-memory errors on massive knowledge graphs.
                 </p>
             </div>
 
@@ -448,20 +521,20 @@
                                 <!-- Basis Decomposition Column -->
                                 <div>
                                     <h4 class="font-semibold text-stone-800 mb-4">Basis Decomposition Version</h4>
-                                    <pre class="code-block"><code><span class="token-keyword">import</span> torch
-<span class="token-keyword">from</span> torch_geometric.nn <span class="token-keyword">import</span> MessagePassing
-<span class="token-keyword">import</span> torch.nn.functional <span class="token-keyword">as</span> F
+                                    <pre class="code-block"><code class="language-python">import torch
+from torch_geometric.nn import MessagePassing
+import torch.nn.functional as F
 
-<span class="token-keyword">class</span> <span class="token-function">RGCNConv</span>(MessagePassing):
-    <span class="token-keyword">def</span> <span class="token-function">__init__</span>(self, in_channels, out_channels, num_relations, num_bases):
-        <span class="token-function">super</span>().__init__(aggr=<span class="token-string">'mean'</span>)
+class RGCNConv(MessagePassing):
+    def __init__(self, in_channels, out_channels, num_relations, num_bases):
+        super().__init__(aggr='mean')
 
         self.in_channels = in_channels
         self.out_channels = out_channels
         self.num_relations = num_relations
         self.num_bases = num_bases
 
-        <span class="token-comment"># Basis Decomposition weights</span>
+        # Basis Decomposition weights
         self.basis = torch.nn.Parameter(
             torch.Tensor(num_bases, in_channels, out_channels))
         self.att = torch.nn.Parameter(
@@ -470,63 +543,80 @@
         self.root = torch.nn.Parameter(
             torch.Tensor(in_channels, out_channels))
 
-    <span class="token-keyword">def</span> <span class="token-function">forward</span>(self, x, edge_index, edge_type):
-        <span class="token-comment"># Compute relation matrices Wr = sum(a * V)</span>
+    def forward(self, x, edge_index, edge_type):
+        # Compute relation matrices Wr = sum(a * V)
+        # att: [num_relations, num_bases]
+        # basis.view(...): [num_bases, in_channels * out_channels]
         w = torch.matmul(self.att, self.basis.view(self.num_bases, -1))
+        # w: [num_relations, in_channels, out_channels]
         w = w.view(self.num_relations, self.in_channels, self.out_channels)
 
-        <span class="token-comment"># Start message passing</span>
+        # Start message passing
+        # x: [num_nodes, in_channels]
         out = self.propagate(edge_index, x=x, edge_type=edge_type, w=w)
+        # Root Self-Loop: x: [num_nodes, in_channels], root: [in_channels, out_channels]
+        # out: [num_nodes, out_channels]
         out = out + torch.matmul(x, self.root)
-        <span class="token-keyword">return</span> out
+        return out
 
-    <span class="token-keyword">def</span> <span class="token-function">message</span>(self, x_j, edge_type, w):
-        <span class="token-comment"># Select specific weight matrix for each edge type</span>
+    def message(self, x_j, edge_type, w):
+        # Select specific weight matrix for each edge type
+        # w: [num_relations, in_channels, out_channels]
+        # w_j: [num_edges, in_channels, out_channels]
         w_j = w[edge_type]
-        <span class="token-keyword">return</span> torch.bmm(x_j.unsqueeze(1), w_j).squeeze(1)</code></pre>
+        # x_j: [num_edges, in_channels] -> unsqueeze(1): [num_edges, 1, in_channels]
+        # bmm result: [num_edges, 1, out_channels] -> squeeze(1): [num_edges, out_channels]
+        return torch.bmm(x_j.unsqueeze(1), w_j).squeeze(1)</code></pre>
                                 </div>
 
                                 <!-- Block-Diagonal Decomposition Column -->
                                 <div>
                                     <h4 class="font-semibold text-stone-800 mb-4">Block-Diagonal Decomposition Version</h4>
-                                    <pre class="code-block"><code><span class="token-keyword">import</span> torch
-<span class="token-keyword">from</span> torch_geometric.nn <span class="token-keyword">import</span> MessagePassing
+                                    <pre class="code-block"><code class="language-python">import torch
+from torch_geometric.nn import MessagePassing
 
-<span class="token-keyword">class</span> <span class="token-function">RGCNConvBlockDiagonal</span>(MessagePassing):
-    <span class="token-keyword">def</span> <span class="token-function">__init__</span>(self, in_channels, out_channels, num_relations, num_blocks):
-        <span class="token-comment"># Assumes in_channels == out_channels for block-diagonal decomposition</span>
-        <span class="token-function">super</span>().<span class="token-function">__init__</span>(aggr=<span class="token-string">'mean'</span>)
+class RGCNConvBlockDiagonal(MessagePassing):
+    def __init__(self, in_channels, out_channels, num_relations, num_blocks):
+        # Assumes in_channels == out_channels for block-diagonal decomposition
+        super().__init__(aggr='mean')
         self.in_channels = in_channels
         self.out_channels = out_channels
         self.num_relations = num_relations
         self.num_blocks = num_blocks
         self.block_size = in_channels // num_blocks
 
-        <span class="token-comment"># Block-diagonal weights: each relation has num_blocks small matrices</span>
-        self.blocks = <span class="token-function">torch.nn.Parameter</span>(
-            <span class="token-function">torch.Tensor</span>(num_relations, num_blocks, self.block_size, self.block_size))
+        # Block-diagonal weights: each relation has num_blocks small matrices
+        # blocks: [num_relations, num_blocks, block_size, block_size]
+        self.blocks = torch.nn.Parameter(
+            torch.Tensor(num_relations, num_blocks, self.block_size, self.block_size))
 
-        self.root = <span class="token-function">torch.nn.Parameter</span>(
-            <span class="token-function">torch.Tensor</span>(in_channels, out_channels))
+        self.root = torch.nn.Parameter(
+            torch.Tensor(in_channels, out_channels))
 
-    <span class="token-keyword">def</span> <span class="token-function">forward</span>(self, x, edge_index, edge_type):
-        <span class="token-comment"># Build block-diagonal matrices for each relation</span>
-        w = <span class="token-function">torch.zeros</span>(self.num_relations, self.in_channels, self.out_channels)
+    def forward(self, x, edge_index, edge_type):
+        # Build block-diagonal matrices for each relation
+        # w: [num_relations, in_channels, out_channels]
+        w = torch.zeros(self.num_relations, self.in_channels, self.out_channels, device=x.device)
 
-        <span class="token-keyword">for</span> r <span class="token-keyword">in</span> <span class="token-function">range</span>(self.num_relations):
-            <span class="token-comment"># Create block-diagonal matrix from blocks</span>
-            <span class="token-keyword">for</span> b <span class="token-keyword">in</span> <span class="token-function">range</span>(self.num_blocks):
+        for r in range(self.num_relations):
+            # Create block-diagonal matrix from blocks
+            for b in range(self.num_blocks):
                 start_row = b * self.block_size
                 start_col = b * self.block_size
                 w[r, start_row:start_row+self.block_size, start_col:start_col+self.block_size] = self.blocks[r, b]
 
-        out = self.<span class="token-function">propagate</span>(edge_index, x=x, edge_type=edge_type, w=w)
-        out = out + <span class="token-function">torch.matmul</span>(x, self.root)
-        <span class="token-keyword">return</span> out
+        # x: [num_nodes, in_channels]
+        # out: [num_nodes, out_channels]
+        out = self.propagate(edge_index, x=x, edge_type=edge_type, w=w)
+        out = out + torch.matmul(x, self.root)
+        return out
 
-    <span class="token-keyword">def</span> <span class="token-function">message</span>(self, x_j, edge_type, w):
+    def message(self, x_j, edge_type, w):
+        # w_j: [num_edges, in_channels, out_channels]
+        # x_j: [num_edges, in_channels]
+        # result: [num_edges, out_channels]
         w_j = w[edge_type]
-        <span class="token-keyword">return</span> <span class="token-function">torch.bmm</span>(x_j.unsqueeze(1), w_j).squeeze(1)</code></pre>
+        return torch.bmm(x_j.unsqueeze(1), w_j).squeeze(1)</code></pre>
                                 </div>
                             </div>
 
@@ -541,18 +631,18 @@
                         </div>
 
                         <div id="tab-model" class="tab-content">
-<pre class="code-block"><code><span class="token-keyword">class</span> <span class="token-function">RGCN_NodeClassification</span>(torch.nn.Module):
-    <span class="token-keyword">def</span> <span class="token-function">__init__</span>(self, num_nodes, num_classes, num_rels, bases):
-        <span class="token-function">super</span>().__init__()
+<pre class="code-block"><code class="language-python">class RGCN_NodeClassification(torch.nn.Module):
+    def __init__(self, num_nodes, num_classes, num_rels, bases):
+        super().__init__()
 
-        <span class="token-comment"># Initial node embeddings</span>
+        # Initial node embeddings
         self.emb = torch.nn.Embedding(num_nodes, 16)
 
-        <span class="token-comment"># Two R-GCN Layers</span>
+        # Two R-GCN Layers
         self.conv1 = RGCNConv(16, 16, num_rels, bases)
         self.conv2 = RGCNConv(16, num_classes, num_rels, bases)
 
-    <span class="token-keyword">def</span> <span class="token-function">forward</span>(self, edge_index, edge_type):
+    def forward(self, edge_index, edge_type):
         x = self.emb.weight
 
         x = self.conv1(x, edge_index, edge_type)
@@ -560,43 +650,44 @@
         x = F.dropout(x, p=0.2, training=self.training)
 
         x = self.conv2(x, edge_index, edge_type)
-        <span class="token-keyword">return</span> F.log_softmax(x, dim=1)
+        return F.log_softmax(x, dim=1)
 
-<span class="token-comment"># Link Prediction Model (Encoder-Decoder)</span>
-<span class="token-keyword">class</span> <span class="token-function">RGCN_LinkPrediction</span>(torch.nn.Module):
-    <span class="token-keyword">def</span> <span class="token-function">__init__</span>(self, num_nodes, hidden_dim, num_rels, bases):
-        <span class="token-function">super</span>().__init__()
+# Link Prediction Model (Encoder-Decoder)
+class RGCN_LinkPrediction(torch.nn.Module):
+    def __init__(self, num_nodes, hidden_dim, num_rels, bases):
+        super().__init__()
         self.encoder = RGCNConv(num_nodes, hidden_dim, num_rels, bases)
-        <span class="token-comment"># Decoder could be DistMult, ComplEx, etc.</span>
+        # Decoder could be DistMult, ComplEx, etc.
+        self.decoder = DistMult(hidden_dim, num_rels)
 
-    <span class="token-keyword">def</span> <span class="token-function">forward</span>(self, edge_index, edge_type):
+    def forward(self, edge_index, edge_type):
         embeddings = self.encoder(edge_index, edge_type)
-        <span class="token-keyword">return</span> embeddings</code></pre>
+        return embeddings</code></pre>
                         </div>
 
                         <div id="tab-training" class="tab-content">
-<pre class="code-block"><code><span class="token-comment"># Training loop for link prediction</span>
-<span class="token-keyword">def</span> <span class="token-function">train_link_prediction</span>(model, data, optimizer, epochs=100):
+<pre class="code-block"><code class="language-python"># Training loop for link prediction
+def train_link_prediction(model, data, optimizer, epochs=100):
     model.train()
 
-    <span class="token-keyword">for</span> epoch <span class="token-keyword">in</span> range(epochs):
+    for epoch in range(epochs):
         optimizer.zero_grad()
 
-        <span class="token-comment"># Get entity embeddings from R-GCN encoder</span>
+        # Get entity embeddings from R-GCN encoder
         embeddings = model(data.edge_index, data.edge_type)
 
-        <span class="token-comment"># Use DistMult decoder for scoring triples</span>
-        scores = distmult_decoder(embeddings, data.train_triples)
+        # Use DistMult decoder for scoring triples
+        scores = model.decoder(embeddings, data.train_triples)
 
-        <span class="token-comment"># Compute loss (negative sampling)</span>
+        # Compute loss (negative sampling)
         loss = compute_loss(scores, data.train_labels)
 
         loss.backward()
         optimizer.step()
 
-        <span class="token-keyword">if</span> epoch % 10 == 0:
+        if epoch % 10 == 0:
             val_mrr = evaluate(model, data.val_triples)
-            <span class="token-function">print</span>(<span class="token-string">f'Epoch {epoch}: Loss = {loss.item():.4f}, MRR = {val_mrr:.4f}'</span>)</code></pre>
+            print(f'Epoch {epoch}: Loss = {loss.item():.4f}, MRR = {val_mrr:.4f}')</code></pre>
                         </div>
                     </div>
                 </div>
@@ -623,21 +714,27 @@
                                     <tbody>
                                         <tr>
                                             <td><strong>AIFB</strong></td>
-                                            <td class="best">97.2%</td>
-                                            <td>91.9%</td>
-                                            <td>+5.3%</td>
+                                            <td class="best">95.83%</td>
+                                            <td>88.88%</td>
+                                            <td class="text-emerald-600 font-semibold">+6.95%</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>MUTAG</strong></td>
-                                            <td class="best">73.2%</td>
-                                            <td>67.9%</td>
-                                            <td>+5.3%</td>
+                                            <td><strong>AM</strong></td>
+                                            <td class="best">89.29%</td>
+                                            <td>88.33%</td>
+                                            <td class="text-emerald-600 font-semibold">+0.96%</td>
                                         </tr>
                                         <tr>
                                             <td><strong>BGS</strong></td>
-                                            <td class="best">90.4%</td>
-                                            <td>83.0%</td>
-                                            <td>+7.4%</td>
+                                            <td class="text-stone-700">83.10%</td>
+                                            <td class="best">87.24%</td>
+                                            <td class="text-red-600 font-semibold">-4.14%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>MUTAG</strong></td>
+                                            <td class="text-stone-700">73.23%</td>
+                                            <td class="best">80.88%</td>
+                                            <td class="text-red-600 font-semibold">-7.65%</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -646,10 +743,10 @@
                         <div class="p-4 bg-stone-50 rounded-lg border border-stone-200">
                             <h4 class="font-semibold text-stone-800 mb-2 text-sm">Key Findings</h4>
                             <ul class="text-xs text-stone-600 space-y-1">
-                                <li>• R-GCN outperforms baseline (WL kernel) across all datasets</li>
-                                <li>• The model effectively leverages relational structure for classification</li>
+                                <li>• R-GCN achieves state-of-the-art results on AIFB and AM, but underperforms on MUTAG and BGS</li>
+                                <li>• The model leverages relational structure effectively when relations do not just act as proxies for standard node features</li>
+                                <li>• Gap in performance on MUTAG and BGS is due to reliance on high-degree hub nodes</li>
                                 <li>• Two-layer R-GCN with basis decomposition (B=30) works best</li>
-                                <li>• Performance gain is consistent despite small labeled sets</li>
                             </ul>
                         </div>
                     </div>
@@ -749,22 +846,17 @@
         </div>
     </div>
 
+    <!-- Modal for diagram zoom -->
+    <div id="diagram-modal" class="zoom-modal" onclick="closeDiagramModal()">
+        <div class="zoom-modal-content" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
+                <button class="close-modal" onclick="closeDiagramModal()" style="background:#f1f5f9; border-radius: 5px;">&times;</button>
+            </div>
+            <div id="diagram-modal-body" class="zoom-modal-body flex justify-center w-full"></div>
+        </div>
+    </div>
+
     <!-- Local JavaScript -->
     <script src="script.js"></script>
-
-    <!-- Initialize KaTeX after page load -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            renderMathInElement(document.body, {
-                delimiters: [
-                    {left: "$$", right: "$$", display: true},
-                    {left: "$", right: "$", display: false},
-                    {left: "\\(", right: "\\)", display: false},
-                    {left: "\\[", right: "\\]", display: true}
-                ],
-                throwOnError: false
-            });
-        });
-    </script>
 </body>
 </html>
