@@ -1,0 +1,8 @@
+task: link_prediction
+hidden_dim: 200
+num_layers: 2
+dropout: 0.2
+decomposition: basis
+num_bases: 100
+num_blocks: 0
+regularization_weight: 0.01

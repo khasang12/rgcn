@@ -41,3 +41,10 @@ out/
 
 # Logs
 *.log
+
+# Checkpoints
+checkpoints/
+
+# Data
+/data/
+/outputs/

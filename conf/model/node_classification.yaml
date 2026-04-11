@@ -1,0 +1,7 @@
+task: node_classification
+hidden_dim: 16
+num_layers: 2
+dropout: 0.2
+decomposition: basis
+num_bases: 30
+num_blocks: 0
